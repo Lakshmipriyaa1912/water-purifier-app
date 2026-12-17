@@ -1,17 +1,29 @@
-# water_purifier_app
 
-A new Flutter project.
+# Water Purifier App
+
+A Flutter-based e-commerce application for browsing and purchasing water purifiers.
+
+## Features
+
+- Customer Registration
+- Customer Login using Firebase Authentication
+- Product Catalogue
+- Product Details
+- Product Images hosted on Cloudinary
+- Firebase Firestore database
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+This project is built using Flutter.
 
-A few resources to get you started if this is your first Flutter project:
+To run the application:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+flutter pub get
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Resources
+
+- https://docs.flutter.dev/
+- https://firebase.google.com/docs/flutter/setup
