@@ -1,11 +1,50 @@
 
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
+import 'my_orders_screen.dart';
+import 'my_service_bookings_screen.dart';
 import 'product_details_screen.dart';
+import 'welcome_screen.dart';
+import 'profile_screen.dart';
 
 class ProductScreen extends StatelessWidget {
   const ProductScreen({super.key});
+
+  Future<void> logoutUser(BuildContext context) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Logout'),
+        content: const Text('Are you sure you want to logout?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await FirebaseAuth.instance.signOut();
+
+      if (!context.mounted) return;
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const WelcomeScreen(),
+        ),
+        (route) => false,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,33 +53,75 @@ class ProductScreen extends StatelessWidget {
         title: const Text('Water Purifier Store'),
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.person),
+            tooltip: 'My Profile',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ProfileScreen(),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.build_circle),
+            tooltip: 'My Service Bookings',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      const MyServiceBookingsScreen(),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.receipt_long),
+            tooltip: 'My Orders',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const MyOrdersScreen(),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Logout',
+            onPressed: () => logoutUser(context),
+          ),
+        ],
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
             .collection('products')
             .snapshots(),
         builder: (context, snapshot) {
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
               child: CircularProgressIndicator(),
             );
           }
 
           if (snapshot.hasError) {
-            return Center(
-              child: Text('Error: ${snapshot.error}'),
-            );
-          }
-
-          if (!snapshot.hasData ||
-              snapshot.data!.docs.isEmpty) {
             return const Center(
-              child: Text('No products found'),
+              child: Text('Something went wrong.'),
             );
           }
 
-          final products = snapshot.data!.docs;
+          final products = snapshot.data?.docs ?? [];
+
+          if (products.isEmpty) {
+            return const Center(
+              child: Text('No products available.'),
+            );
+          }
 
           return GridView.builder(
             padding: const EdgeInsets.all(12),
@@ -48,73 +129,64 @@ class ProductScreen extends StatelessWidget {
             gridDelegate:
                 const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
+              childAspectRatio: 0.68,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 0.68,
             ),
             itemBuilder: (context, index) {
-              final product = products[index].data()
-                  as Map<String, dynamic>;
-
-              final String name =
-                  product['name'] ?? 'Product';
+              final product =
+                  products[index].data() as Map<String, dynamic>;
 
               final String imageUrl =
-                  product['imageUrl'] ?? '';
+                  product['imageUrl']?.toString() ?? '';
 
-              final dynamic price = product['price'];
-
-              return InkWell(
+              return GestureDetector(
                 onTap: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                          ProductDetailsScreen(
-                        product: product,
-                      ),
+                          ProductDetailsScreen(product: product),
                     ),
                   );
                 },
                 child: Card(
-                  clipBehavior: Clip.antiAlias,
                   elevation: 3,
+                  clipBehavior: Clip.antiAlias,
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: Container(
-                          width: double.infinity,
-                          color: Colors.grey.shade100,
-                          child: imageUrl.isNotEmpty
-                              ? Image.network(
-                                  imageUrl,
-                                  fit: BoxFit.contain,
-                                  errorBuilder:
-                                      (context, error, stackTrace) {
-                                    return const Icon(
+                        child: imageUrl.isNotEmpty
+                            ? Image.network(
+                                imageUrl,
+                                width: double.infinity,
+                                fit: BoxFit.contain,
+                                errorBuilder:
+                                    (context, error, stackTrace) {
+                                  return const Center(
+                                    child: Icon(
                                       Icons.broken_image,
-                                      size: 50,
-                                      color: Colors.grey,
-                                    );
-                                  },
-                                )
-                              : const Icon(
+                                      size: 45,
+                                    ),
+                                  );
+                                },
+                              )
+                            : const Center(
+                                child: Icon(
                                   Icons.image_not_supported,
-                                  size: 50,
-                                  color: Colors.grey,
+                                  size: 45,
                                 ),
-                        ),
+                              ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(8),
                         child: Column(
                           crossAxisAlignment:
                               CrossAxisAlignment.start,
                           children: [
                             Text(
-                              name,
+                              product['name'] ?? 'Product',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -122,20 +194,22 @@ class ProductScreen extends StatelessWidget {
                                 fontSize: 14,
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 5),
                             Text(
-                              '₹$price',
+                              '₹${product['price'] ?? 0}',
                               style: const TextStyle(
                                 color: Colors.blue,
-                                fontSize: 16,
                                 fontWeight: FontWeight.bold,
+                                fontSize: 16,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 3),
                             Text(
                               product['category'] ?? '',
-                              style: TextStyle(
-                                color: Colors.grey.shade600,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.grey,
                                 fontSize: 12,
                               ),
                             ),

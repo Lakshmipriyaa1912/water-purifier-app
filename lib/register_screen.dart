@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 import 'login_screen.dart';
 
@@ -29,9 +31,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         emailController.text.trim().isEmpty ||
         passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill all fields'),
-        ),
+        const SnackBar(content: Text('Please fill all fields')),
       );
       return;
     }
@@ -43,9 +43,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password: passwordController.text.trim(),
       );
 
-      await credential.user?.updateDisplayName(
-        nameController.text.trim(),
-      );
+      final user = credential.user!;
+
+      await user.updateDisplayName(nameController.text.trim());
+
+      final token = await FirebaseMessaging.instance.getToken();
+
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .set({
+        'uid': user.uid,
+        'name': nameController.text.trim(),
+        'email': emailController.text.trim(),
+        'fcmToken': token,
+        'role': 'Customer',
+        'createdAt': FieldValue.serverTimestamp(),
+      });
 
       await FirebaseAuth.instance.signOut();
 
@@ -61,9 +75,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.message ?? 'Registration failed'),
-        ),
+        SnackBar(content: Text(e.message ?? 'Registration failed')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
       );
     }
   }
@@ -82,25 +100,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Column(
             children: [
               const SizedBox(height: 30),
-
-              const Icon(
-                Icons.water_drop,
-                size: 80,
-                color: Colors.blue,
-              ),
-
+              const Icon(Icons.water_drop, size: 80, color: Colors.blue),
               const SizedBox(height: 25),
-
               const Text(
                 'Create Your Account',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
-
               const SizedBox(height: 25),
-
               TextField(
                 controller: nameController,
                 decoration: const InputDecoration(
@@ -109,9 +115,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   prefixIcon: Icon(Icons.person),
                 ),
               ),
-
               const SizedBox(height: 15),
-
               TextField(
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -121,9 +125,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   prefixIcon: Icon(Icons.email),
                 ),
               ),
-
               const SizedBox(height: 15),
-
               TextField(
                 controller: passwordController,
                 obscureText: true,
@@ -133,18 +135,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   prefixIcon: Icon(Icons.lock),
                 ),
               ),
-
               const SizedBox(height: 25),
-
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
                   onPressed: registerUser,
-                  child: const Text(
-                    'Register',
-                    style: TextStyle(fontSize: 17),
-                  ),
+                  child: const Text('Register', style: TextStyle(fontSize: 17)),
                 ),
               ),
             ],
