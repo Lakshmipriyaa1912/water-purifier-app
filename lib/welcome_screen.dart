@@ -2,6 +2,9 @@
 import 'package:flutter/material.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
+import 'admin_orders_screen.dart';
+import 'dealer_register_screen.dart';
+import 'dealer_login_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -73,13 +76,13 @@ class WelcomeScreen extends StatelessWidget {
                       );
                     },
                     child: const Text(
-                      'Login',
+                      'Customer Login',
                       style: TextStyle(fontSize: 18),
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 18),
+                const SizedBox(height: 15),
 
                 SizedBox(
                   width: double.infinity,
@@ -95,7 +98,78 @@ class WelcomeScreen extends StatelessWidget {
                       );
                     },
                     child: const Text(
-                      'Create Account',
+                      'Customer Registration',
+                      style: TextStyle(fontSize: 18),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 15),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              const DealerLoginScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.store),
+                    label: const Text(
+                      'Dealer Login',
+                      style: TextStyle(fontSize: 18),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 15),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              const DealerRegisterScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.person_add),
+                    label: const Text(
+                      'Dealer Registration',
+                      style: TextStyle(fontSize: 18),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              const AdminOrdersScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(
+                      Icons.admin_panel_settings,
+                    ),
+                    label: const Text(
+                      'Admin Dashboard',
                       style: TextStyle(fontSize: 18),
                     ),
                   ),
