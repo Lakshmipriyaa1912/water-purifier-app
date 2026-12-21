@@ -26,7 +26,9 @@ class _LoginScreenState extends State<LoginScreen> {
     if (emailController.text.trim().isEmpty ||
         passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill all fields')),
+        const SnackBar(
+          content: Text('Please fill all fields'),
+        ),
       );
       return;
     }
@@ -36,6 +38,9 @@ class _LoginScreenState extends State<LoginScreen> {
         email: emailController.text.trim(),
         password: passwordController.text.trim(),
       );
+      final user = FirebaseAuth.instance.currentUser;
+final idToken = await user?.getIdToken(true);
+debugPrint('FIREBASE_ID_TOKEN: $idToken');
 
       if (!mounted) return;
 
@@ -50,40 +55,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message ?? 'Login failed')),
-      );
-    }
-  }
-
-  Future<void> resetPassword() async {
-    if (emailController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter your email first'),
-        ),
-      );
-      return;
-    }
-
-    try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(
-        email: emailController.text.trim(),
-      );
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Password reset link sent. Check your email.'),
-          backgroundColor: Colors.green,
-        ),
-      );
-    } on FirebaseAuthException catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.message ?? 'Unable to send reset email'),
+          content: Text(e.message ?? 'Login failed'),
         ),
       );
     }
@@ -144,15 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: resetPassword,
-                  child: const Text('Forgot Password?'),
-                ),
-              ),
-
-              const SizedBox(height: 10),
+              const SizedBox(height: 25),
 
               SizedBox(
                 width: double.infinity,

@@ -11,6 +11,39 @@ class ProductDetailsScreen extends StatelessWidget {
     required this.product,
   });
 
+  void openImageZoom(BuildContext context, String imageUrl) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(
+            backgroundColor: Colors.black,
+            foregroundColor: Colors.white,
+            title: const Text('Product Image'),
+          ),
+          body: Center(
+            child: InteractiveViewer(
+              minScale: 0.5,
+              maxScale: 5.0,
+              child: Image.network(
+                imageUrl,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Icon(
+                    Icons.broken_image,
+                    color: Colors.white,
+                    size: 60,
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final String name = product['name'] ?? 'Product';
@@ -28,22 +61,58 @@ class ProductDetailsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              height: 280,
-              width: double.infinity,
-              color: Colors.grey.shade100,
-              child: imageUrl.isNotEmpty
-                  ? Image.network(
-                      imageUrl,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) {
-                        return const Icon(Icons.broken_image, size: 60);
-                      },
-                    )
-                  : const Icon(
-                      Icons.image_not_supported,
-                      size: 60,
-                    ),
+            GestureDetector(
+              onTap: imageUrl.isNotEmpty
+                  ? () => openImageZoom(context, imageUrl)
+                  : null,
+              child: Container(
+                height: 280,
+                width: double.infinity,
+                color: Colors.grey.shade100,
+                child: imageUrl.isNotEmpty
+                    ? Stack(
+                        alignment: Alignment.bottomRight,
+                        children: [
+                          Center(
+                            child: Image.network(
+                              imageUrl,
+                              fit: BoxFit.contain,
+                              width: double.infinity,
+                              height: 280,
+                              errorBuilder:
+                                  (context, error, stackTrace) {
+                                return const Icon(
+                                  Icons.broken_image,
+                                  size: 60,
+                                );
+                              },
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.all(10),
+                            child: Icon(
+                              Icons.zoom_in,
+                              color: Colors.blue,
+                              size: 28,
+                            ),
+                          ),
+                        ],
+                      )
+                    : const Icon(
+                        Icons.image_not_supported,
+                        size: 60,
+                      ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Center(
+              child: Text(
+                'Tap image to zoom',
+                style: TextStyle(
+                  color: Colors.grey,
+                  fontSize: 12,
+                ),
+              ),
             ),
             const SizedBox(height: 20),
             Text(
@@ -87,7 +156,6 @@ class ProductDetailsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 28),
 
-            // Add to Cart
             SizedBox(
               width: double.infinity,
               height: 50,
@@ -111,7 +179,6 @@ class ProductDetailsScreen extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            // Book Service
             SizedBox(
               width: double.infinity,
               height: 50,
