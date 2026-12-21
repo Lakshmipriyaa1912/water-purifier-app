@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'ai_image_generator_screen.dart';
 
 class AdminOrdersScreen extends StatefulWidget {
   const AdminOrdersScreen({super.key});
@@ -20,6 +21,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
     'Products',
     'Services',
     'Dealers',
+    'AI Generator',
   ];
 
   final List<IconData> menuIcons = [
@@ -29,6 +31,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
     Icons.inventory_2_outlined,
     Icons.build_outlined,
     Icons.store_outlined,
+    Icons.auto_awesome,
   ];
 
   final List<String> statuses = [
@@ -56,9 +59,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
     await FirebaseFirestore.instance
         .collection('dealers')
         .doc(dealerId)
-        .update({
-      'status': status,
-    });
+        .update({'status': status});
   }
 
   Color statusColor(String status) {
@@ -93,55 +94,61 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             color: Colors.white,
-            child: Row(
-              children: List.generate(menuItems.length, (index) {
-                final selected = selectedIndex == index;
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: List.generate(menuItems.length, (index) {
+                  final selected = selectedIndex == index;
 
-                return Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () {
-                      setState(() {
-                        selectedIndex = index;
-                      });
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                        horizontal: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? Colors.blue
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Column(
-                        children: [
-                          Icon(
-                            menuIcons[index],
-                            color: selected
-                                ? Colors.white
-                                : Colors.blue,
-                            size: 23,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            menuItems[index],
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () {
+                        setState(() {
+                          selectedIndex = index;
+                        });
+                      },
+                      child: Container(
+                        width: 85,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? Colors.blue
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          children: [
+                            Icon(
+                              menuIcons[index],
                               color: selected
                                   ? Colors.white
-                                  : Colors.black87,
+                                  : Colors.blue,
+                              size: 23,
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 5),
+                            Text(
+                              menuItems[index],
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: selected
+                                    ? Colors.white
+                                    : Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                }),
+              ),
             ),
           ),
           Expanded(child: buildSelectedSection()),
@@ -161,13 +168,16 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
       return buildDealers();
     }
 
+    if (selectedIndex == 6) {
+      return const AIImageGeneratorScreen();
+    }
+
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('orders')
           .snapshots(),
       builder: (context, snapshot) {
-        if (snapshot.connectionState ==
-            ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
             child: CircularProgressIndicator(),
           );
@@ -551,8 +561,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
           .orderBy('createdAt', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
-        if (snapshot.connectionState ==
-            ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
             child: CircularProgressIndicator(),
           );
@@ -731,9 +740,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                   await FirebaseFirestore.instance
                       .collection('service_bookings')
                       .doc(bookingId)
-                      .update({
-                    'status': value,
-                  });
+                      .update({'status': value});
 
                   if (!mounted) return;
 
@@ -768,8 +775,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
           .collection('dealers')
           .snapshots(),
       builder: (context, snapshot) {
-        if (snapshot.connectionState ==
-            ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
             child: CircularProgressIndicator(),
           );

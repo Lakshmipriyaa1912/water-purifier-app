@@ -1,5 +1,7 @@
 
 import 'package:flutter/material.dart';
+
+import 'main.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 import 'admin_orders_screen.dart';
@@ -11,8 +13,24 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text('Water Purifier Store'),
+        actions: [
+          IconButton(
+            tooltip: isDark ? 'Light Mode' : 'Dark Mode',
+            icon: Icon(
+              isDark ? Icons.light_mode : Icons.dark_mode,
+            ),
+            onPressed: () {
+              ThemeController.toggleTheme();
+            },
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -50,13 +68,15 @@ class WelcomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 10),
 
-                const Text(
+                Text(
                   'Get clean and safe drinking water '
                   'for your family.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
-                    color: Colors.grey,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurfaceVariant,
                   ),
                 ),
 
