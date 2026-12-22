@@ -12,6 +12,16 @@ import 'profile_screen.dart';
 class ProductScreen extends StatelessWidget {
   const ProductScreen({super.key});
 
+  void goToWelcome(BuildContext context) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const WelcomeScreen(),
+      ),
+      (route) => false,
+    );
+  }
+
   Future<void> logoutUser(BuildContext context) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -36,13 +46,7 @@ class ProductScreen extends StatelessWidget {
 
       if (!context.mounted) return;
 
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const WelcomeScreen(),
-        ),
-        (route) => false,
-      );
+      goToWelcome(context);
     }
   }
 
@@ -78,6 +82,11 @@ class ProductScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back to Welcome',
+          onPressed: () => goToWelcome(context),
+        ),
         title: const Text('Water Purifier Store'),
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
